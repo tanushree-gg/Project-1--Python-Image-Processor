@@ -149,19 +149,39 @@ def show_rgb(title, image):
 
 # ------------------------------------------------------------------ demo
 
-def main():
-    # A 5x5 test image: a bright vertical bar on the right, gradient on the left.
-    original = make_image([
+def make_test_image():
+    """A 5x5 test image: gradient on the left, bright vertical bar on the right."""
+    return make_image([
         [  0,  20, 40, 200, 255],
         [ 10,  30, 50, 210, 250],
         [ 20,  40, 60, 220, 245],
         [ 30,  50, 70, 230, 240],
         [ 40,  60, 80, 240, 235],
     ])
-    snapshot = make_image(original)  # to prove the original is never changed
 
-    show("ORIGINAL 5x5", original)
 
+def make_rgb_test_image():
+    """A 3x2 RGB test image: each pixel is an (r, g, b) tuple."""
+    return [
+        [(255, 0, 0), (0, 255, 0), (0, 0, 255)],
+        [(255, 255, 0), (255, 255, 255), (0, 0, 0)],
+    ]
+
+
+def ask_int(prompt, default):
+    """Ask for a whole number; press Enter to accept the default."""
+    text = input(f"{prompt} [{default}]: ").strip()
+    if text == "":
+        return default
+    try:
+        return int(text)
+    except ValueError:
+        print(f"  '{text}' is not a whole number, using {default}.")
+        return default
+
+
+def run_all(original):
+    """Run every operation in order (the full demo)."""
     print("=== PIXEL-WISE OPERATIONS ===\n")
     show("invert", invert(original))
     show("adjust_brightness(+60)  (note values capped at 255)", adjust_brightness(original, 60))
@@ -178,21 +198,85 @@ def main():
     show("box_blur (3x3 average)", box_blur(original))
 
     print("=== BONUS: COLOR (RGB) ===\n")
-    # A 3x2 RGB test image: each pixel is an (r, g, b) tuple.
-    rgb = [
-        [(255, 0, 0), (0, 255, 0), (0, 0, 255)],
-        [(255, 255, 0), (255, 255, 255), (0, 0, 0)],
-    ]
-    rgb_snapshot = [list(row) for row in rgb]
+    run_rgb()
 
+
+def run_rgb():
+    """Show the color (RGB) operations."""
+    rgb = make_rgb_test_image()
     show_rgb("RGB test image", rgb)
     show_rgb("invert_rgb", invert_rgb(rgb))
     show("rgb_to_grayscale", rgb_to_grayscale(rgb))
 
-    # Check: no function changed the original images.
+
+MENU = """
+================ IMAGE PROCESSOR ================
+ Pixel-wise            Geometric
+  1) invert             4) flip horizontal
+  2) brightness         5) flip vertical
+  3) threshold          6) rotate 90 clockwise
+                        7) crop
+ Neighborhood          Bonus
+  8) box blur           9) color (RGB) demo
+
+ 10) run everything     0) quit
+=================================================
+"""
+
+
+def main():
+    original = make_test_image()
+    snapshot = make_image(original)  # to prove the original is never changed
+
+    while True:
+        print(MENU)
+        show("ORIGINAL 5x5", original)
+        try:
+            choice = input("Choose an option: ").strip()
+        except EOFError:
+            break
+        print()
+
+        # match/case needs Python 3.10+
+        match choice:
+            case "1":
+                show("invert", invert(original))
+            case "2":
+                amount = ask_int("Brightness amount (negative darkens)", 60)
+                show(f"adjust_brightness({amount:+d})", adjust_brightness(original, amount))
+            case "3":
+                cutoff = ask_int("Threshold cutoff (0-255)", 128)
+                show(f"threshold(cutoff={cutoff})", threshold(original, cutoff))
+            case "4":
+                show("flip_horizontal", flip_horizontal(original))
+            case "5":
+                show("flip_vertical", flip_vertical(original))
+            case "6":
+                show("rotate_90_clockwise", rotate_90_clockwise(original))
+            case "7":
+                top = ask_int("Top row", 1)
+                left = ask_int("Left column", 1)
+                crop_h = ask_int("Crop height (rows)", 3)
+                crop_w = ask_int("Crop width (columns)", 3)
+                try:
+                    show(f"crop(top={top}, left={left}, {crop_h}x{crop_w})",
+                         crop(original, top, left, crop_h, crop_w))
+                except ValueError as error:
+                    print(f"  Error: {error}\n")
+            case "8":
+                show("box_blur (3x3 average, edge replication at borders)", box_blur(original))
+            case "9":
+                run_rgb()
+            case "10":
+                run_all(original)
+            case "0":
+                break
+            case _:
+                print("  Invalid choice, enter a number from 0 to 10.\n")
+
+    # Check: no function changed the original.
     assert original == snapshot, "an operation modified the original image!"
-    assert rgb == rgb_snapshot, "an operation modified the RGB image!"
-    print("Check passed: the original images were never modified.")
+    print("Check passed: the original image was never modified.")
 
 
 if __name__ == "__main__":
