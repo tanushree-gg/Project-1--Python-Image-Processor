@@ -123,32 +123,7 @@ def box_blur(image):
     return convolve(image, kernel, divisor=9)
 
 
-def edge_detect_sobel(image):
-    """Sobel edge detection: strength of the brightness change at each pixel."""
-    gx_kernel = [[-1, 0, 1],
-                 [-2, 0, 2],
-                 [-1, 0, 1]]
-    gy_kernel = [[-1, -2, -1],
-                 [0, 0, 0],
-                 [1, 2, 1]]
-    h, w = height(image), width(image)
-    out = []
-    for r in range(h):
-        new_row = []
-        for c in range(w):
-            gx = gy = 0
-            for kr in (-1, 0, 1):
-                for kc in (-1, 0, 1):
-                    p = get_pixel_clamped(image, r + kr, c + kc)
-                    gx += p * gx_kernel[kr + 1][kc + 1]
-                    gy += p * gy_kernel[kr + 1][kc + 1]
-            magnitude = (gx * gx + gy * gy) ** 0.5
-            new_row.append(clamp(round(magnitude)))
-        out.append(new_row)
-    return out
-
-
-# ---------------------------------------------------- 4. bonus: color / PPM
+# ---------------------------------------------------- 4. bonus: color
 
 def rgb_to_grayscale(rgb_image):
     """Convert an RGB image (pixels are (r, g, b) tuples) to grayscale.
@@ -164,26 +139,8 @@ def invert_rgb(rgb_image):
     return [[(255 - r, 255 - g, 255 - b) for (r, g, b) in row] for row in rgb_image]
 
 
-def parse_ppm(text):
-    """Parse an ASCII PPM (P3) string into an RGB image."""
-    tokens = []
-    for line in text.splitlines():
-        tokens += line.split("#")[0].split()  # drop comments
-    if tokens[0] != "P3":
-        raise ValueError("only ASCII PPM (P3) is supported")
-    w, h, max_val = int(tokens[1]), int(tokens[2]), int(tokens[3])
-    values = [int(v) * 255 // max_val for v in tokens[4:]]
-    image, i = [], 0
-    for _ in range(h):
-        row = []
-        for _ in range(w):
-            row.append((values[i], values[i + 1], values[i + 2]))
-            i += 3
-        image.append(row)
-    return image
-
-
 def show_rgb(title, image):
+    """Print an RGB image as an aligned grid of (r, g, b) tuples."""
     print(title)
     for row in image:
         print("  " + " ".join(f"({r:3d},{g:3d},{b:3d})" for (r, g, b) in row))
@@ -219,24 +176,23 @@ def main():
 
     print("=== NEIGHBORHOOD OPERATIONS (borders: edge replication) ===\n")
     show("box_blur (3x3 average)", box_blur(original))
-    show("edge_detect_sobel", edge_detect_sobel(original))
 
-    print("=== BONUS: COLOR / PPM ===\n")
-    ppm_text = """P3
-# 3x2 test image
-3 2
-255
-255 0 0   0 255 0   0 0 255
-255 255 0 255 255 255 0 0 0
-"""
-    rgb = parse_ppm(ppm_text)
-    show_rgb("RGB image parsed from PPM text", rgb)
+    print("=== BONUS: COLOR (RGB) ===\n")
+    # A 3x2 RGB test image: each pixel is an (r, g, b) tuple.
+    rgb = [
+        [(255, 0, 0), (0, 255, 0), (0, 0, 255)],
+        [(255, 255, 0), (255, 255, 255), (0, 0, 0)],
+    ]
+    rgb_snapshot = [list(row) for row in rgb]
+
+    show_rgb("RGB test image", rgb)
     show_rgb("invert_rgb", invert_rgb(rgb))
     show("rgb_to_grayscale", rgb_to_grayscale(rgb))
 
-    # Check: no function changed the original.
+    # Check: no function changed the original images.
     assert original == snapshot, "an operation modified the original image!"
-    print("Check passed: the original image was never modified.")
+    assert rgb == rgb_snapshot, "an operation modified the RGB image!"
+    print("Check passed: the original images were never modified.")
 
 
 if __name__ == "__main__":
