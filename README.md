@@ -151,27 +151,11 @@ box_blur (3x3 average)
 ```
 The sharp jump between the gradient and the bar is softened into a smoother change.
 
-### `edge_detect_sobel(image)`
-Measures how fast brightness changes in the x and y directions and combines them into one edge strength.
+## 3. Bonus: color (RGB) 
+
+Color pixels are `(r, g, b)` tuples. 
 
 ```
-edge_detect_sobel
-   89 165 255 255 205
-  113 179 255 255 160
-  113 179 255 255 100
-  113 179 255 255  41
-   89 165 255 255   7
-```
-The highest values (255) are in the columns where the gradient meets the bar, which is the real edge. Flat areas give low values.
-
-## 4. Bonus: color (RGB) and PPM
-
-Color pixels are `(r, g, b)` tuples. `parse_ppm` reads an ASCII PPM (P3) text file by hand.
-
-```
-RGB image parsed from PPM text
-  (255,  0,  0) (  0,255,  0) (  0,  0,255)
-  (255,255,  0) (255,255,255) (  0,  0,  0)
 
 invert_rgb
   (  0,255,255) (255,  0,255) (255,255,  0)
