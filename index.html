@@ -150,7 +150,13 @@ drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};
 drop.ondragleave=()=>drop.classList.remove("over");
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");load(e.dataTransfer.files[0])};
 $("new").onclick=()=>$("file").click();
-$("ba").onclick=()=>{mode=mode==="before"?"after":"before";render()};
+let peek;
+$("ba").onclick=()=>{ // show the original for 2 seconds, then the edited image
+  if(!original)return say("Upload an image first!");
+  if(current===original)return say("Pick an option first, so there's something to compare.");
+  clearTimeout(peek);mode="before";render();say("Before...");
+  peek=setTimeout(()=>{if(mode==="before"){mode="after";render();say("After!")}},2000);
+};
 $("split").onclick=()=>{mode=mode==="split"?"after":"split";render()};
 $("splitAt").oninput=render;
 for(const id of ["amount","cutoff"])$(id).oninput=e=>$(id+"Out").value=e.target.value;
