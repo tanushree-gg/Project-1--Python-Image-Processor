@@ -1,8 +1,8 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixel: image processor</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pixel: image processor</title>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* ===== EDIT COLOURS HERE ===== */
-:root{--sky:#8fd0f7;--deep:#1f5f99;--ink:#173a5e;--white:#fff;--pink:#ff5c93}
+:root{color-scheme:only light;--sky:#8fd0f7;--deep:#1f5f99;--ink:#173a5e;--white:#fff;--pink:#ff5c93}
 *{box-sizing:border-box;margin:0;padding:0}
 body{min-height:100vh;font-family:'Pixelify Sans',monospace;color:var(--ink);padding:20px}
 #bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;image-rendering:pixelated;z-index:-1}
@@ -86,7 +86,7 @@ const all=f=>im=>im.map(f); // run on R, G and B
 const OPS=[
  ["Invert",all(invert)],
  ["Brightness",all(c=>adjustBrightness(c,+$("amount").value))],
- ["Threshold",im=>threshold(toGray(im)[0],+$("cutoff").value)],
+ ["Threshold",im=>{const t=threshold(toGray(im)[0],+$("cutoff").value);return [t,t,t]}],
  ["Flip horizontal",all(flipHorizontal)],
  ["Flip vertical",all(flipVertical)],
  ["Rotate 90°",all(rotate90)],
